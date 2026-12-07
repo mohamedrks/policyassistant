@@ -28,6 +28,7 @@ This document tracks the agreed scope and acceptance criteria for the insurance 
 - Validate request bodies and return consistent `ProblemDetail` responses: `400` for validation errors, `404` for missing resources, and `409` for conflicts.
 - Creation returns `201 Created` with a `Location` header.
 - Do not add delete endpoints in this demo.
+- Document every endpoint with OpenAPI annotations. The spec is served at `/v3/api-docs` and Swagger UI at `/swagger-ui.html` while the app runs; these are acceptable for the local-only demo but must be reviewed (disabled or protected) before any deployment.
 
 ## Data, privacy, and operations
 
@@ -43,6 +44,7 @@ This document tracks the agreed scope and acceptance criteria for the insurance 
 
 - Use Java 21 and have Docker Desktop or another Docker-compatible engine running.
 - From the project root, run `./gradlew test`. Tests start PostgreSQL 18 with Testcontainers, so a separate local database is not required for the test suite.
+- Generate the OpenAPI spec with `./gradlew test --tests 'com.example.policyassistant.OpenApiSpecTests'`; it is written to `build/openapi/openapi.json`.
 - Flyway runs against the test database during application startup and applies the migrations in `src/main/resources/db/migration` (currently `V1__create_clients.sql` and `V2__add_client_version.sql`). Add a new migration for each schema change.
 
 ## Out of scope for the first release

@@ -60,7 +60,8 @@
 
 ## Documentation
 - Each public class and method has a Javadoc comment describing its purpose. Use `@param`, `@return` and `@throws` tags where appropriate.
-- Use OpenAPI annotations to document the REST API. Generate the OpenAPI spec with `./gradlew openApiGenerate`.
+- Use OpenAPI annotations (springdoc-openapi) to document every REST endpoint: `@Tag` on controllers, `@Operation` and an `@ApiResponse` for each status code it can return, with `ProblemDetail` as the error schema.
+- Generate the OpenAPI spec with `./gradlew test --tests 'com.example.policyassistant.OpenApiSpecTests'`; it is written to `build/openapi/openapi.json`. While the app runs, the spec is served at `/v3/api-docs` and Swagger UI at `/swagger-ui.html`. Extend `OpenApiSpecTests` with checks for each new endpoint.
 - Each Flyway migration has a comment at the top describing what it does.
 - Use `README.md` files in feature packages to explain the purpose of the package and any important details.
 - Use `CHANGELOG.md` to document changes that affect users of the API.
