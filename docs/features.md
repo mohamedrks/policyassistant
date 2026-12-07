@@ -12,7 +12,7 @@ This document tracks the agreed scope and acceptance criteria for the insurance 
 
 | Status | Feature | Acceptance criteria |
 | --- | --- | --- |
-| Planned | Client management | `POST /api/v1/clients` creates a client with required nonblank `name` (maximum 120 characters) and valid `email` (maximum 254 characters), plus optional `phone` (maximum 32 characters); `GET /api/v1/clients/{id}` retrieves one; `PUT /api/v1/clients/{id}` replaces editable fields; `GET /api/v1/clients?page=0&size=20` lists clients. Use UUID identifiers. Do not enforce email uniqueness. No delete endpoint. |
+| In progress | Client management | `POST /api/v1/clients` creates a client with required nonblank `name` (maximum 120 characters) and valid `email` (maximum 254 characters), plus optional `phone` (maximum 32 characters); `GET /api/v1/clients/{id}` retrieves one; `PUT /api/v1/clients/{id}` replaces editable fields (same validation as create; an omitted or `null` `phone` clears it) and returns `409` if the client was modified concurrently; `GET /api/v1/clients?page=0&size=20` lists clients. Use UUID identifiers. Do not enforce email uniqueness. No delete endpoint. Implemented: create, retrieve, update. Remaining: paginated listing. |
 | Planned | Quote creation | Create a quote for a client and one vehicle using a selected demo coverage option. Store the quoted premium and currency, and make the quote valid for 7 days. |
 | Planned | Demo rating | `DEMO_BASIC` has a fictional fixed price of USD 100.00; `DEMO_PLUS` has a fictional fixed price of USD 200.00. Do not use real-world risk factors or describe these as real offers. |
 | Planned | Quote retrieval | Retrieve a quote by UUID. To change a quote, create a new quote rather than revising the existing one. |
@@ -31,6 +31,7 @@ This document tracks the agreed scope and acceptance criteria for the insurance 
 
 ## Data, privacy, and operations
 
+- Use optimistic locking (`version` column) on entities that can be updated concurrently; a stale update returns `409`.
 - Use UUID identifiers, `BigDecimal` with scale 2 for amounts, and an explicit ISO currency code.
 - Use `LocalDate` for policy start/end dates and `Instant` for timestamps.
 - Use synthetic client data only. Do not collect driver's-license numbers, dates of birth, or addresses.
@@ -42,7 +43,7 @@ This document tracks the agreed scope and acceptance criteria for the insurance 
 
 - Use Java 21 and have Docker Desktop or another Docker-compatible engine running.
 - From the project root, run `./gradlew test`. Tests start PostgreSQL 18 with Testcontainers, so a separate local database is not required for the test suite.
-- Flyway runs against the test database during application startup. The migration directory is currently empty; add schema migrations as domain tables are implemented.
+- Flyway runs against the test database during application startup and applies the migrations in `src/main/resources/db/migration` (currently `V1__create_clients.sql` and `V2__add_client_version.sql`). Add a new migration for each schema change.
 
 ## Out of scope for the first release
 
@@ -56,4 +57,4 @@ This document tracks the agreed scope and acceptance criteria for the insurance 
 - Exact end-of-term boundary and timezone behavior for expiry.
 - Whether quote reuse is always forbidden or only duplicate issuance retries are blocked.
 
-All features above remain **Planned** until implemented, tested, and reviewed with the user.
+A feature moves from **Planned** to **In progress** when its first part is implemented, and to **Done** once it is fully implemented, tested, and reviewed with the user.

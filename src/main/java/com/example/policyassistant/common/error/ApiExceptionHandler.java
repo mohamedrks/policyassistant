@@ -7,6 +7,7 @@ import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -63,6 +64,20 @@ public class ApiExceptionHandler {
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
 				HttpStatus.BAD_REQUEST, "The request body is invalid or malformed.");
 		problem.setTitle("Malformed request");
+		return problem;
+	}
+
+	/**
+	 * Handles concurrent modifications detected by optimistic locking.
+	 *
+	 * @param exception the optimistic-locking exception
+	 * @return a conflict problem detail
+	 */
+	@ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+	public ProblemDetail handleOptimisticLockingFailure(ObjectOptimisticLockingFailureException exception) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+				HttpStatus.CONFLICT, "The resource was modified by another request. Retrieve it and try again.");
+		problem.setTitle("Concurrent modification");
 		return problem;
 	}
 }

@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.policyassistant.client.domain.Client;
 import com.example.policyassistant.client.dto.CreateClientRequest;
+import com.example.policyassistant.client.dto.UpdateClientRequest;
 import com.example.policyassistant.client.repository.ClientRepository;
 
 /** Provides client operations. */
@@ -47,5 +48,20 @@ public class ClientService {
 	public Client getClient(UUID id) {
 		return clientRepository.findById(id)
 				.orElseThrow(() -> new ClientNotFoundException(id));
+	}
+
+	/**
+	 * Replaces the editable details of an existing client.
+	 *
+	 * @param id the client UUID
+	 * @param request the validated client update request
+	 * @return the updated client
+	 * @throws ClientNotFoundException if no client has the given identifier
+	 */
+	@Transactional
+	public Client updateClient(UUID id, UpdateClientRequest request) {
+		Client client = getClient(id);
+		client.update(request.name(), request.email(), request.phone());
+		return clientRepository.saveAndFlush(client);
 	}
 }

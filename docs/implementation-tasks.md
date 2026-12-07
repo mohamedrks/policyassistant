@@ -40,7 +40,7 @@ This checklist breaks down the high-level plan in [plan.md](./plan.md) into revi
 - [x] **2.4 Implement Client creation.** Added a validated request DTO and transactional service operation, with unit tests for persistence success and repository failure propagation.
 - [x] **2.5 Expose Client creation.** Added the create endpoint, response DTO mapping, `201` and `Location` behavior, and MVC tests for success and invalid input.
 - [x] **2.6 Implement Client retrieval.** Added UUID-based service lookup, `GET /api/v1/clients/{id}`, a safe `404 ProblemDetail`, and tests for found/not-found behavior.
-- [ ] **2.7 Implement Client updates.** Add the update service and endpoint with validation, access rules, and focused tests.
+- [x] **2.7 Implement Client updates.** Added `PUT /api/v1/clients/{id}` with a separate `UpdateClientRequest`, optimistic locking (`V2` migration, `@Version`, `409 ProblemDetail`), and service/MVC/repository tests. Access rules are deferred to task 5.1.
 - [ ] **2.8 Implement paginated Client listing.** Add the list service and endpoint with the agreed default/maximum page sizes and controller/service tests.
 
 ## Phase 3: Implement Quote operations
@@ -64,7 +64,7 @@ This checklist breaks down the high-level plan in [plan.md](./plan.md) into revi
 
 ## Phase 5: Secure and prepare for operation
 
-- [ ] **5.1 Pre-deployment authentication gate.** Before any deployment or use of real data, choose and implement authentication, roles, and resource access checks. Do not add authentication to the local learning MVP; ask before adding dependencies.
+- [ ] **5.1 Pre-deployment authentication gate.** Before any deployment or use of real data, choose and implement authentication, roles, and resource access checks, including access rules for Client updates (deferred from task 2.7). Do not add authentication to the local learning MVP; ask before adding dependencies.
 - [ ] **5.2 Add audit records.** Record the agreed important actions without storing unnecessary personal data; test audit behavior.
 - [ ] **5.3 Review privacy-safe logging.** Ensure personal data and full policy numbers are not logged; add or adjust focused tests where practical.
 - [ ] **5.4 Add operational visibility.** Configure and verify health checks, structured logs, metrics, and tracing appropriate to the deployment.
@@ -97,3 +97,5 @@ For each completed task, record the date, files changed, verification command an
 - **2026-12-07 — Task 2.4:** Added `client/dto/CreateClientRequest.java`, `client/service/ClientService.java`, and `client/service/ClientServiceTests.java`; updated the Client field limits in `docs/features.md`. Verification: targeted `ClientServiceTests` and full `./gradlew test` passed with Java 21. Reviewed and approved by the user. Follow-up: task 2.5, expose Client creation through the API.
 - **2026-12-07 — Task 2.5:** Added `client/controller/ClientController.java`, `client/dto/ClientResponse.java`, and `ClientControllerTests.java`. Verification: targeted `ClientControllerTests` and full `./gradlew test` passed with Java 21. Reviewed and approved by the user. Follow-up: task 2.6, implement Client retrieval.
 - **2026-12-07 — Task 2.6:** Added `client/service/ClientNotFoundException.java`; extended the Client service/controller and `common/error/ApiExceptionHandler.java`; added service and MVC tests for found/not-found behavior. Verification: targeted Client service/controller and API exception tests, plus full `./gradlew test`, passed with Java 21. Reviewed and approved by the user. Follow-up: task 2.7, implement Client updates.
+- **2026-12-07 — Repository setup:** Initialised a git repository (`main`) with a baseline commit of tasks 0.1–2.6.
+- **2026-12-07 — Task 2.7:** Added `client/dto/UpdateClientRequest.java` and `db/migration/V2__add_client_version.sql`; added `update(...)` and a `@Version` field to `Client`; added `ClientService.updateClient`, `PUT /api/v1/clients/{id}`, and a `409` optimistic-locking handler in `ApiExceptionHandler`. Added service, MVC, and repository (version increment and stale-update) tests; switched MVC tests from field to constructor injection of `MockMvc`. Updated `docs/features.md` (Client status, optimistic locking, migration notes). With user approval, access rules were deferred to task 5.1. Verification: full `./gradlew test` passed (21 tests) with Java 21; Flyway applied V1 and V2 on PostgreSQL. Reviewed and approved by the user. Follow-up: task 2.8, paginated Client listing.

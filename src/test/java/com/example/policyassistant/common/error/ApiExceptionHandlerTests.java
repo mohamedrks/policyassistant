@@ -22,8 +22,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(ApiExceptionHandler.class)
 class ApiExceptionHandlerTests {
 
+	private final MockMvc mockMvc;
+
 	@Autowired
-	private MockMvc mockMvc;
+	ApiExceptionHandlerTests(MockMvc mockMvc) {
+		this.mockMvc = mockMvc;
+	}
 
 	@Test
 	void invalidBody_whenNameBlank_returnsValidationProblemDetail() throws Exception {
